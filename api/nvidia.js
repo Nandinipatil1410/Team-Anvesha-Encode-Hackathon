@@ -17,7 +17,7 @@ export default async function handler(req, res) {
                 },
                 {
                     headers: {
-                        Authorization: `Bearer ${process.env.NVIDIA_API_KEY}`, // Store key securely in Vercel
+                        Authorization: `Bearer REDACTED_SECRET`, // Store key securely in Vercel
                         'Content-Type': 'application/json',
                     },
                 }
