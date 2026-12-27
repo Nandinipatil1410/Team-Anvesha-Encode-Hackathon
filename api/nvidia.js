@@ -1,10 +1,18 @@
 const axios = require('axios');
 
-const NVIDIA_API_KEY = process.env.REACT_APP_NVIDIA_API_KEY;
+const NVIDIA_API_KEY = process.env.NVIDIA_API_KEY;
 // This function will be triggered when a POST request is made to /api/nvidia
 module.exports = async (req, res) => {
   if (req.method === 'POST') {
-    const { model, messages, temperature, top_p, max_tokens } = req.body;
+    if (!NVIDIA_API_KEY) {
+      return res.status(503).json({ error: 'NVIDIA API key is not configured' });
+    }
+    const { messages, temperature, top_p, max_tokens } = req.body || {};
+    if (!Array.isArray(messages) || messages.length === 0 || messages.length > 30) {
+      return res.status(400).json({ error: 'Invalid messages payload' });
+    }
+    const model = 'nvidia/llama-3.1-nemotron-70b-instruct';
+    const safeMaxTokens = Math.min(Math.max(Number(max_tokens) || 512, 1), 1024);
 
     try {
       const response = await axios.post(
@@ -14,7 +22,7 @@ module.exports = async (req, res) => {
           messages,
           temperature,
           top_p,
-          max_tokens,
+          max_tokens: safeMaxTokens,
           stream: false,
         },
         {
